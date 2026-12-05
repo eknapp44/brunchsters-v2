@@ -17,6 +17,7 @@ The full, ordered, step-by-step version with links and what to record is `OWNER-
 - [x] Commit this spec folder, ADRs 0018 and 0019 (with the README index rows), `docs/ACCOUNTS.md`, the PLANNING and BACKLOG edits and the ADR 0002 pointer as one docs-only commit, before any code
 - [ ] **Step 0 (free, today):** a password manager; two-factor and a passkey on GitHub, Google and Cloudflare; recovery codes printed or stored offline; the Gmail kept as recovery on the registrar and Cloudflare
 - [ ] Cloudflare: Email Routing on, `admin@` and `support@` forwarding to you; send a test to each; DNSSEC on; the domain's lock and auto-renew checked, expiry date in your calendar
+- [ ] **Check at Inngest signup that the free plan allows a named `staging` environment.** If it does not, stop and tell Claude: ADR 0018 changes before any other account work
 - [ ] Create: **Vercel** (sign in with GitHub, Hobby), **Supabase** (a _free_ organization for staging), **Inngest**, **Sentry** (free), an **uptime monitor** (free), a **Google Cloud project** (billing account attached, because the Places key needs one), and add the **`mail-staging` domain** in your existing Resend account
 - [ ] Turn on GitHub secret scanning and push protection if not already on (free on a public repository; you apply it, nothing writes repo settings)
 - [ ] `npm i -g vercel` and `! vercel login` (read-only commands only, see `OWNER-STEPS.md`)
@@ -38,7 +39,8 @@ The full, ordered, step-by-step version with links and what to record is `OWNER-
 - [ ] `GET /api/health` (+ route test, middleware public route, limit decision recorded via `/limited-surface`)
 - [ ] Sentry server side with scrubbing; the scrubbing test fails when a token rule is removed
 - [ ] `envManifest.test.ts`, `migrationSafety.test.ts` (grandfather list by migration name), and the test that nothing writes `User.role`
-- [ ] `scripts/smoke.mjs` with a test that runs it against a local production server and passes; deliberately break one header and see it fail
+- [ ] `scripts/smoke.mjs` (`--probe-limits` adds the spoofed-address check; staging only) with a test that runs it against a local production server and passes; deliberately break one header and see it fail
+- [ ] `envManifest` keeps a short commented allowance list for names only a library reads (plan, "Variables only libraries read")
 - [ ] `scripts/envCheck.mjs`: given the names `vercel env ls` prints (a pasted list or stdin), reports missing and extra names against the manifest; a unit test with a fixture
 - [ ] Idle `run-scheduler` run reduced toward two steps; the scheduler journey and the integration tests still pass; executions per idle run counted before and after
 - [ ] `apps/web/vercel.json` and a written build recipe (Corepack, Node 22, `db:generate`, root directory) tried with `vercel build` locally if the CLI is installed, else left to M3
@@ -74,6 +76,9 @@ You do most of this; `OWNER-STEPS.md` Part 2 has every click. I run the checks a
 
 - [ ] Supabase staging project (US East, free organization): Data API off, SSL required; run `roles.sql`; set the three role passwords; build the two connection strings; `scripts/roleCheck.mjs` shows `brunchsters_app` cannot create or drop and `brunchsters_ops_ro` cannot write; **note the compute price shown at creation before accepting anything**
 - [ ] `prisma migrate deploy` then `db:seed` against staging through the session pooler from your machine; record that the IPv6-only direct connection indeed fails from there if it does
+- [ ] **Open the staging project's Environments settings and confirm "Auto-assign Custom Production Domains" can be switched off on Hobby** (the release flow in M6 depends on it; if it cannot, tell Claude and ADR 0018 changes)
+- [ ] Inngest is wired by hand (no Vercel integration): `scripts/syncInngest.mjs`, `.github/workflows/sync-staging.yml`; confirm a staging deploy re-registers the app; the smoke script lists the registered functions
+- [ ] HSTS: `curl -I` the custom domain; if Vercel sends no `Strict-Transport-Security`, add it (and `upgrade-insecure-requests`) only when `VERCEL_ENV=production`, per ADR 0014; `DIRECT_URL` stays out of Vercel (placeholder only if a build needs one)
 - [ ] Vercel staging project from the repo (Production Branch: `feat/0016-deployment` until the spec merges, then `main`), preview builds off for other branches, Corepack and Node settings, all variables from the env matrix, domain `staging.brunchsters.com` added and the Cloudflare record set DNS-only; the first deploy works (fix the build recipe in the repo if not)
 - [ ] Inngest staging environment: keys set, `INNGEST_SERVE_ORIGIN` set, app synced; the three crons visible and firing once; **record whether the 50,000 quota is per account or environment, and the cap's behavior**
 - [ ] Resend: `mail-staging` verified (SPF, DKIM, DMARC pass in "show original"); `EMAIL_FROM` labelled "Brunchsters Staging"
@@ -95,7 +100,8 @@ You do most of this; `OWNER-STEPS.md` Part 2 has every click. I run the checks a
 
 ## M4 — Account deletion
 
-- [ ] **Spike first (read-only, written into `plan.md`):** the foreign-key map from `User` (every relation, `Message` bodies, anything holding an address or a name); decide where the session re-read goes so no page can skip it; correct the spec's list to what it finds
+- [ ] **Spike first (read-only, written into `plan.md`):** which runtime `middleware.ts` runs on (it sets none, so Edge by default) and what that means for a deleted-user check on each request; the foreign-key map from `User` (every relation, `Message` bodies, anything holding an address or a name); decide where the session re-read goes so no page can skip it; correct the spec's list to what it finds
+- [ ] **ADR 0020 (account deletion: anonymize in place, hard-deleted personal rows, the session re-read), written after the spike and before any code,** with its README row
 - [ ] `deleteAccount` in `packages/core/src/account/` (Result, `input`/`ctx`, one transaction); unit tests for the rules and integration tests on real Postgres for every table in the spike; `host_of_active_brunch` and `confirm_mismatch` codes in `packages/shared/src/apiError.ts` and wording in `errorCopy.ts` (voice rules apply)
 - [ ] `DELETE /api/v1/account`: session check, `enforceWriteLimit`, coded errors; route tests; `routeLimits.test.ts` and `apiErrors.test.ts` pass; a case in `api-authorization.spec.ts`
 - [ ] The session re-reads the user and ends the session when the soft-delete filter finds none; a fresh sign-in with the same Google account makes a new account (integration test of `signInWithProvider`)
@@ -134,9 +140,9 @@ You do the account parts (`OWNER-STEPS.md` Part 3); I write the workflow and the
 - [ ] Spec merged to `main`; the staging Vercel project's Production Branch switched to `main` (you)
 - [ ] Production Supabase **organization on Pro** created, project in US East; roles, Data API off, SSL; `migrate deploy` and `db:seed` from your machine once through the session pooler to prove it; compute price checked before accepting
 - [ ] Production Vercel project: auto-assign custom domains **off**, previews off, Corepack and Node, all variables (own `AUTH_SECRET`, OAuth client, Places key, Resend key, Inngest and Sentry projects, `INNGEST_SERVE_ORIGIN`); first merge produces a staged deployment that production traffic does not see
-- [ ] `.github/workflows/promote.yml` and `scripts/syncInngest.mjs`; GitHub `production` environment with you as required reviewer and its secrets (steps for you to apply); a dry run on a harmless commit; a deliberately failing migration leaves production untouched
+- [ ] `.github/workflows/promote.yml` (using `scripts/syncInngest.mjs` from M3); GitHub `production` environment with you as required reviewer and its secrets (steps for you to apply); a dry run on a harmless commit; a deliberately failing migration leaves production untouched
 - [ ] DNS record for `app.brunchsters.com` (DNS-only); the first promote; the smoke script against it
-- [ ] Record whether Inngest's Vercel integration auto-syncs a staged deployment and whether that can be turned off; either way `INNGEST_SERVE_ORIGIN` points at the domain
+- [ ] Inngest stays wired by hand (no integration): the promote workflow's sync registers the production app against the production domain, and the functions list matches staging's
 - [ ] Drills, written into `docs/SETUP.md` runbooks: **rollback** (Instant Rollback to the previous deployment and forward again), **rotation** (staging `AUTH_SECRET`, everyone signed out, then back in), **restore** (a manual dump to a local Postgres 17 container, and the Supabase dashboard's backup list), **queue paused**, **database paused**, **site down**, **ops queries** as `ops_ro`
 - [ ] Production's allowlist contains only you; nothing else is on it
 - [ ] Commit: `feat: add the promote workflow and the runbooks (M6)`

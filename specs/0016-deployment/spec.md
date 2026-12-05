@@ -68,6 +68,7 @@ Put the app on the internet for a handful of named friends, safely, cheaply, and
 - [ ] Sentry (server side only) with scrubbing; a test proves an invite token, a query string and a request body never reach the payload
 - [ ] `envManifest.test.ts` (code ↔ `.env.example` ↔ `docs/SETUP.md` table) and `migrationSafety.test.ts` (grandfathered by name before 2026-10-27); unused variables removed from `.env.example`
 - [ ] The build works on Vercel's settings: Corepack, Node 22, `pnpm db:generate` first, root directory; `apps/web/vercel.json` holds what can live in the repo
+- [ ] Inngest is wired by hand with a sync script and a staging sync workflow (ADR 0018); `DIRECT_URL` is never a Vercel variable; HSTS and `upgrade-insecure-requests` are on in a deployment only
 - [ ] `scripts/smoke.mjs <baseUrl>`: sign-in page 200; security headers and a nonce'd CSP present; HSTS present on the custom domain; `/api/health` 200; unsigned `/api/inngest` refused; a signed-out API call answers the coded 401; rotating fake `x-forwarded-for` values still trip the invite-token limit; exit code non-zero on any failure
 - [ ] A test that nothing in the app writes `User.role`
 - [ ] The idle `run-scheduler` run uses fewer steps (target: two), measured before and after
@@ -90,6 +91,7 @@ Put the app on the internet for a handful of named friends, safely, cheaply, and
 
 ### Account deletion (M4)
 
+- [ ] ADR 0020 written after the foreign-key spike and before code; the spike also decides where the deleted-user check lives given which runtime the middleware uses
 - [ ] `deleteAccount` in `packages/core/src/account/` (Result, `input`/`ctx`): refuses while the person hosts an active brunch (`host_of_active_brunch`, names which); otherwise anonymizes in place: name "Former member", email replaced by a unique valid placeholder, avatar cleared, `deletedAt`/`deletedBy` set, sign-in provider rows, notifications, preferences, favorites and friends rows removed, the person's address on invites and suggestions replaced, attendee and vote rows kept
 - [ ] `DELETE /api/v1/account`: session check first, `enforceWriteLimit`, the typed email compared to the session's on the server (`confirm_mismatch`), coded errors, wording in `errorCopy.ts`
 - [ ] A person whose account is deleted is signed out on their next request (the session re-reads the user); a fresh sign-in with the same Google account makes a new, empty account
@@ -165,7 +167,8 @@ Each has one entry in `docs/BACKLOG.md` (the Deployment deferrals bullet):
 1. **A removed address and its live session.** Removing someone from the list stops their next sign-in, not a session already issued (up to 30 days). Acceptable for friends; revisit with the session-lifetime item.
 2. **Google consent screen status.** Leave it as "Testing" for the beta, or publish ("In production") once `/privacy` exists? Basic scopes need no verification as far as the docs say; confirm what the consent and refusal screens show at M3, decide by M7.
 3. **Does Inngest's quota count per account or per environment, and what happens at the cap?** Measured at M3; if tight, the scheduler's step count is the first lever. If Inngest's free tier is not enough, the answer is a decision (pay, or move the cron), not a default.
-4. **Can the Inngest Vercel integration's auto-sync be turned off?** Verified at M6; the production-domain origin setting is the safeguard either way.
+4. **Does a plain `PUT /api/inngest` from a workflow register the app on Inngest Cloud without a secret?** Verified at M3; if not, the sync step gets a small secret and the OWNER-STEPS say so.
 5. **Is a card needed for any free tier** (Google billing account yes; Sentry, uptime monitor, Inngest to see at signup)? Recorded in `ACCOUNTS.md` as found.
 6. **Beta exit criteria** (what must be true before production opens to more than the named friends). Proposed in M7; the owner signs it.
-7. **Does the supabase compute add-on for a second project apply in the free organization?** Verified at project creation (M3), before anything is bought.
+7. **Does Hobby allow staged production deployments** (auto-assign off)? Confirmed in M3, before M6 depends on it.
+8. **Does the Supabase compute add-on for a second project apply in the free organization?** Verified at project creation (M3), before anything is bought.
