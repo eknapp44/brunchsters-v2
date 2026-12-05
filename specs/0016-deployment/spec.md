@@ -34,7 +34,7 @@ Put the app on the internet for a handful of named friends, safely, cheaply, and
 
 - **Nothing the app does for people changes.** The 404/403 order, `enforceWriteLimit`, the coded errors and the notification rules stay as they are. Anything new that changes data follows them.
 - **No test-only seam in production code.** Deployed checks are an unauthenticated scripted smoke plus the owner's checklist; there is no bypass sign-in.
-- **Free until it must not be.** Nothing is paid before production exists; after that about $25 a month (Supabase Pro). Every other upgrade waits for a reason.
+- **Free until it must not be.** No hosting is paid for before production exists (the only spend until then is the password manager, about $3 to $4 a month); after that about $25 a month (Supabase Pro). Every other upgrade waits for a reason.
 - **Every manual setting is written down** (`ACCOUNTS.md`, `OWNER-STEPS.md`) with who did it and what to record; no secret is ever in the repository, which is public.
 
 ---

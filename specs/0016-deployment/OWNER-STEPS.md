@@ -8,15 +8,15 @@ How to read a step: **Where** (the site), **Do** (what to do), **Record** (what 
 
 - Claude never writes GitHub repository settings or Vercel/Supabase/Cloudflare settings. You apply every setting below.
 - Claude runs only read-only commands with the CLIs you install (`vercel ls`, `inspect`, `logs`, `env ls` which prints names, not values), each through the permission prompt. Claude does not run `vercel env pull` and is not given database passwords for production.
-- Do not use a card until a step says so. Nothing costs money before M6 except the domain you already own.
+- Do not use a card until a step says so. Nothing costs money before M6 except the domain you already own and 1Password (about $3 to $4 a month, billed yearly).
 
 ---
 
-## Part 1 — M0: accounts and prerequisites (about 2 hours, free)
+## Part 1 — M0: accounts and prerequisites (about 2 hours; only 1Password costs anything)
 
 ### 1.0 Your own safety first
 
-1. **Password manager.** Where: Bitwarden (free) or 1Password. Do: create the vault, a long master password, and its own two-factor. Record: where the emergency/recovery kit is kept (paper, in a drawer). Time: 20 min.
+1. **Password manager.** Where: 1Password (an individual plan: $3.99 a month billed yearly, $2.99 for the first year; the 14-day trial needs no card). Do: create a **new** account (not your old LastPass vault, and do not import it wholesale: move things over one at a time, changing each high-value password as you do); a long master password; its own two-factor; **print the Emergency Kit** (it holds your Secret Key); make a vault named for development and infrastructure, apart from personal logins; nothing from your employer goes in it. Record: where the printed kit is kept (paper, in a drawer). Time: 20 min.
 2. **Two-factor and a passkey on GitHub, Google and Cloudflare.** Do: turn on an authenticator app or a passkey on each; download the recovery codes; store them in the manager _and_ print one copy. Record: for each, "2FA on, recovery stored" in your own notes. Time: 30 min.
 3. **Recovery addresses.** Where: Cloudflare account and your domain registrar settings. Do: make sure the recovery email is your Gmail, **not** an alias on the domain itself (if email routing ever breaks you could not recover the account). Time: 5 min.
 
@@ -26,7 +26,7 @@ How to read a step: **Where** (the site), **Do** (what to do), **Record** (what 
 5. **Email Routing.** Where: Cloudflare → Email → Email Routing. Do: enable it; create `admin@` and `support@` forwarding to your Gmail; confirm the verification mail; send a test to each from another account. Record: nothing secret; tick "aliases work" in `docs/ACCOUNTS.md`. Note: this is inbound only; replies come from your Gmail. Time: 15 min.
 6. **Check the existing mail DNS.** Do: leave `mail.brunchsters.com` and its records alone. Claude: will not touch DNS.
 
-### 1.2 Accounts to create now (all free, none needs a card except Google)
+### 1.2 Accounts to create now (all free; Google is the only one that needs a card)
 
 7. **Vercel.** Where: vercel.com → sign up with GitHub, Hobby plan. Do: do not import a project yet. Record: plan, login method, 2FA. Time: 5 min.
 8. **Supabase (staging organization).** Where: supabase.com → sign up with GitHub. Do: create an **organization** named for staging and keep it on the **Free** plan; **do not create a project yet** (M3). Record: org plan. Time: 5 min.
@@ -113,6 +113,7 @@ Claude has written M1 (checks, health route) and M2 (the gate) by now. You and C
 
 | When                | What                                                                                       | Cost                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Now                 | 1Password, individual plan                                                                 | about $3 to $4 a month, billed yearly                                                  |
 | M0 to M5            | Vercel Hobby, Supabase free (staging), Inngest, Sentry, Resend, Cloudflare, uptime monitor | $0 (Google needs a card on file; Places use is pay-as-you-go and capped by your quota) |
 | M6 onward           | Supabase Pro organization for production                                                   | about $25 a month                                                                      |
 | Whenever you choose | the domain you already own                                                                 | about $10 to $12 a year                                                                |

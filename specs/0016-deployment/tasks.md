@@ -15,7 +15,7 @@ Process: the folder also has `SUMMARY.md` (written at the end), `MANUAL-TESTING.
 The full, ordered, step-by-step version with links and what to record is `OWNER-STEPS.md` Part 1; the register is `docs/ACCOUNTS.md`.
 
 - [x] Commit this spec folder, ADRs 0018 and 0019 (with the README index rows), `docs/ACCOUNTS.md`, the PLANNING and BACKLOG edits and the ADR 0002 pointer as one docs-only commit, before any code
-- [ ] **Step 0 (free, today):** a password manager; two-factor and a passkey on GitHub, Google and Cloudflare; recovery codes printed or stored offline; the Gmail kept as recovery on the registrar and Cloudflare
+- [ ] **Step 0 (today; the only paid item):** 1Password (a new account; see `OWNER-STEPS.md`); two-factor and a passkey on GitHub, Google and Cloudflare; recovery codes printed or stored offline; the Gmail kept as recovery on the registrar and Cloudflare
 - [ ] Cloudflare: Email Routing on, `admin@` and `support@` forwarding to you; send a test to each; DNSSEC on; the domain's lock and auto-renew checked, expiry date in your calendar
 - [ ] **Check at Inngest signup that the free plan allows a named `staging` environment.** If it does not, stop and tell Claude: ADR 0018 changes before any other account work
 - [ ] Create: **Vercel** (sign in with GitHub, Hobby), **Supabase** (a _free_ organization for staging), **Inngest**, **Sentry** (free), an **uptime monitor** (free), a **Google Cloud project** (billing account attached, because the Places key needs one), and add the **`mail-staging` domain** in your existing Resend account
