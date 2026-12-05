@@ -26,4 +26,6 @@ The app needs hosting for the Next.js frontend/API and a managed Postgres databa
 
 > **Update (2026-10-25):** Supabase Realtime is not used in v1. Live updates are a refresh on focus plus a polled unread count, because the app has no Supabase client and signs in with NextAuth; see [ADR 0017](./0017-notifications.md) and `docs/BACKLOG.md` "Live updates".
 
+> **Update (2026-12-05):** Environments, domains, how a release reaches the cloud, the database roles, backups and monitoring are decided in [ADR 0018](./0018-deployment-environments-and-release-flow.md) (staging and production as separate Vercel and Supabase projects; the Vercel and Supabase choice itself stands) and the private-beta gate in [ADR 0019](./0019-beta-allowlist-sign-in-gate.md).
+
 > **Note:** Detailed deliberation predates this repo's git history — this ADR captures the outcome and rationale retroactively from pre-development planning.

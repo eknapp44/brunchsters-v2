@@ -1,0 +1,24 @@
+{
+  "shots": [
+    {
+      "name": "account/settings",
+      "caption": "Your account: what deleting does, and the one action",
+      "variants": ["phone-light", "phone-dark"]
+    },
+    {
+      "name": "account/delete-dialog",
+      "caption": "The confirm dialog: type your email to be sure",
+      "variants": ["phone-light"]
+    },
+    {
+      "name": "legal/terms",
+      "caption": "The terms in the app's voice, one column",
+      "variants": ["phone-light", "desktop-light"]
+    },
+    {
+      "name": "auth/sign-in-beta",
+      "caption": "Sign-in with the terms line, and the invite-only note after a refusal",
+      "variants": ["phone-light"]
+    }
+  ]
+}
