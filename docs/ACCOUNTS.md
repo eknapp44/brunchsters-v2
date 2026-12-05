@@ -40,3 +40,12 @@ Legend: **Now** = needed before staging (M0); **M6** = when production is create
 ## Aliases
 
 `admin@` receives every alert and account notice; `support@` is where friends write. Both are Cloudflare Email Routing forwards to the owner's personal inbox. Replies come from the personal inbox (routing is inbound only). Neither is a recovery address for any account.
+
+## Which address to sign up with
+
+Keep it simple: **sign up with the owner's personal Gmail everywhere**, or through GitHub where a service offers it (Vercel, Supabase). No new mailbox, no per-project address.
+
+- **`admin@` is for alerts, not for logins.** Point every alert at it (Sentry, Inngest, the uptime monitor, Google and Supabase budget mails); it forwards to the personal inbox. Using it as a _login_ on the tool accounts (Inngest, Sentry, the uptime monitor) is optional and only matters if the project ever changes hands.
+- **Never use a `brunchsters.com` alias for an account that can recover or control the domain or its mail** (Cloudflare, the registrar, the password manager, Google, GitHub): if routing broke, you could not recover the account that fixes it.
+- A plus-address (`name+infra@gmail.com`) is a fine, optional way to tell where a message came from; it is the same mailbox.
+- The repository is public: keep commit email private in GitHub's settings, and never write an address in this file.
