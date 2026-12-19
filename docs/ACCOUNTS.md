@@ -25,6 +25,10 @@ Legend: **Now** = needed before staging (M0); **M6** = when production is create
 | Google Cloud project                             | Google sign-in (OAuth clients) and the Places and Time Zone APIs    | yes (Google profile at sign-in; place queries)     | free, billing account required for Places                                                                                            | Now          | the owner's Google account                 | manager, Vercel variables                                           | One project, two OAuth clients, restricted Places keys, daily quotas, budget alert to `admin@`                                                            |
 | GitHub environment `production`                  | required-reviewer gate and the two secrets for the promote workflow | no                                                 | free                                                                                                                                 | M6           | n/a                                        | GitHub                                                              | A repository setting: the owner applies it                                                                                                                |
 
+## Status (M0, checked 2026-12-19)
+
+Created or confirmed: 1Password, Google, GitHub, Cloudflare (Email Routing delivering `admin@` and `support@`), the registrar, Vercel (Hobby, CLI logged in), Supabase staging organization (Free), Inngest (a custom `staging` environment exists), Sentry, the uptime monitor, the Google Cloud project (billing attached), and Resend (`mail-staging` verified). Not yet: Supabase production organization, Vercel projects, the production Inngest keys, the OAuth clients and Places keys (M3 and M6), and the test Google accounts (M3).
+
 ## Not used (so they are not set up)
 
 | Service                             | Why not                                                            | When it would arrive                                                   |

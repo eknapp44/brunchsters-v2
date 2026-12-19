@@ -15,13 +15,13 @@ Process: the folder also has `SUMMARY.md` (written at the end), `MANUAL-TESTING.
 The full, ordered, step-by-step version with links and what to record is `OWNER-STEPS.md` Part 1; the register is `docs/ACCOUNTS.md`.
 
 - [x] Commit this spec folder, ADRs 0018 and 0019 (with the README index rows), `docs/ACCOUNTS.md`, the PLANNING and BACKLOG edits and the ADR 0002 pointer as one docs-only commit, before any code
-- [ ] **Step 0 (today; the only paid item):** 1Password (a new account; see `OWNER-STEPS.md`); two-factor and a passkey on GitHub, Google and Cloudflare; recovery codes printed or stored offline; the Gmail kept as recovery on the registrar and Cloudflare
-- [ ] Cloudflare: Email Routing on, `admin@` and `support@` forwarding to you; send a test to each; DNSSEC on; the domain's lock and auto-renew checked, expiry date in your calendar
-- [ ] **Check at Inngest signup that the free plan allows a named `staging` environment.** If it does not, stop and tell Claude: ADR 0018 changes before any other account work
-- [ ] Create: **Vercel** (sign in with GitHub, Hobby), **Supabase** (a _free_ organization for staging), **Inngest**, **Sentry** (free), an **uptime monitor** (free), a **Google Cloud project** (billing account attached, because the Places key needs one), and add the **`mail-staging` domain** in your existing Resend account
+- [x] **Step 0 (today; the only paid item):** 1Password (a new account; see `OWNER-STEPS.md`); two-factor and a passkey on GitHub, Google and Cloudflare; recovery codes printed or stored offline; the Gmail kept as recovery on the registrar and Cloudflare
+- [x] Cloudflare: Email Routing on, `admin@` and `support@` forwarding to you; send a test to each; DNSSEC on; the domain's lock and auto-renew checked, expiry date in your calendar
+- [x] **Check at Inngest signup that the free plan allows a named `staging` environment.** If it does not, stop and tell Claude: ADR 0018 changes before any other account work
+- [x] Create: **Vercel** (sign in with GitHub, Hobby), **Supabase** (a _free_ organization for staging), **Inngest**, **Sentry** (free), an **uptime monitor** (free), a **Google Cloud project** (billing account attached, because the Places key needs one), and add the **`mail-staging` domain** in your existing Resend account
 - [ ] Turn on GitHub secret scanning and push protection if not already on (free on a public repository; you apply it, nothing writes repo settings)
-- [ ] `npm i -g vercel` and `! vercel login` (read-only commands only, see `OWNER-STEPS.md`)
-- [ ] Fill in the "plan, login, 2FA, recovery, key location" columns of `docs/ACCOUNTS.md` (no secret values; it is a public file)
+- [x] `npm i -g vercel` and `! vercel login` (read-only commands only, see `OWNER-STEPS.md`)
+- [x] Fill in the "plan, login, 2FA, recovery, key location" columns of `docs/ACCOUNTS.md` (no secret values; it is a public file)
 - [ ] **Not yet:** the production Supabase Pro organization, the production Vercel project and domain record (M6); `age` and R2 are not needed
 - [ ] Commit: `docs: record the accounts that exist (M0)` (only the register's non-secret facts)
 
@@ -29,7 +29,7 @@ The full, ordered, step-by-step version with links and what to record is `OWNER-
 
 **Tests:** each account: you can sign in with the password manager and the second factor, and a recovery path exists. `admin@` and `support@` each deliver a test mail.
 
-**Testing notes:** _(fill on completion)_
+**Testing notes (M0, 2026-12-19):** _What was checked:_ `admin@` and `support@` each delivered a test mail (sent through Resend, received in the owner's inbox); the `mail-staging` domain shows Verified in Resend with records DNS-only; the Google Cloud project exists with billing attached (read-only `gcloud`; the budget alert was reported set up by the owner, not verified from the CLI); Inngest allows a custom environment named `staging` on the free plan; `vercel whoami` works. _Not verified from here:_ 2FA and passkeys, GitHub secret scanning, DNSSEC, registrar lock and auto-renew, the Inngest custom environment being saved without an upgrade prompt (owner reported it done), the Supabase and Sentry and uptime-monitor sign-ups (owner reported done). _Deferred:_ the test Gmail accounts (needed at M3). _Run:_ nothing to run; `vercel whoami`, `gcloud projects list`.
 
 ---
 
