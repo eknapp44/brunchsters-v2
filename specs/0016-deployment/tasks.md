@@ -75,7 +75,8 @@ The full, ordered, step-by-step version with links and what to record is `OWNER-
 
 - **What and how:** `canSignIn` and the `beta:allow` script run as a person runs it (integration, real Postgres: listed, unlisted, not enforced, capitals, removed, dry run, bad input); the gate glue and the switch (unit); journeys G1 (starts at Auth.js's error address, so it proves `pages.error`), G2 (the e2e server now enforces the list) and G3 (the M1 health journey, plus the closed API); axe and layout on the refused page. Mutations that failed their tests: always allow, skip the verified check, another reader of the list, no `pages.error`, invites skipping unlisted addresses.
 - **Corrections to the task list:** no seed rows (the repository is public and the seed runs on deploy); an unverified Google address is refused, and an unreadable list shows a generic line (neither was listed). The design review skills were not available; the copy was checked against `docs/voice-and-copy.md` and the screenshots.
-- **Deferred:** a real Google sign-in through the gate (refused and allowed) is M3, where `MANUAL-TESTING.md` B covers it; an open session outlives a removal (spec, Open Question 1).
+- **Checked by the owner, locally (2026-12-21):** real Google sign-in with the gate on was refused while unlisted and reached the dashboard after `beta:allow`.
+- **Deferred:** the same through the deployed gate is M3, where `MANUAL-TESTING.md` B covers it; an open session outlives a removal (spec, Open Question 1).
 
 ---
 
