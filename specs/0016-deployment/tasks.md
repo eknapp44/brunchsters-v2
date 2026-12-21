@@ -19,11 +19,11 @@ The full, ordered, step-by-step version with links and what to record is `OWNER-
 - [x] Cloudflare: Email Routing on, `admin@` and `support@` forwarding to you; send a test to each; DNSSEC on; the domain's lock and auto-renew checked, expiry date in your calendar
 - [x] **Check at Inngest signup that the free plan allows a named `staging` environment.** If it does not, stop and tell Claude: ADR 0018 changes before any other account work
 - [x] Create: **Vercel** (sign in with GitHub, Hobby), **Supabase** (a _free_ organization for staging), **Inngest**, **Sentry** (free), an **uptime monitor** (free), a **Google Cloud project** (billing account attached, because the Places key needs one), and add the **`mail-staging` domain** in your existing Resend account
-- [ ] Turn on GitHub secret scanning and push protection if not already on (free on a public repository; you apply it, nothing writes repo settings)
+- [x] Turn on GitHub secret scanning and push protection if not already on (free on a public repository; you apply it, nothing writes repo settings)
 - [x] `npm i -g vercel` and `! vercel login` (read-only commands only, see `OWNER-STEPS.md`)
 - [x] Fill in the "plan, login, 2FA, recovery, key location" columns of `docs/ACCOUNTS.md` (no secret values; it is a public file)
 - [ ] **Not yet:** the production Supabase Pro organization, the production Vercel project and domain record (M6); `age` and R2 are not needed
-- [ ] Commit: `docs: record the accounts that exist (M0)` (only the register's non-secret facts)
+- [x] Commit: `docs: record the accounts that exist (M0)` (only the register's non-secret facts)
 
 **Journeys that change:** none. **Deployable:** n/a (nothing is deployed).
 
