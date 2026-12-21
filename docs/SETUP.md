@@ -143,6 +143,7 @@ Update `.env.example` whenever a new var is introduced.
 | `DIRECT_URL`                                | Direct Postgres connection (Prisma migrations)                 | same as `DATABASE_URL` for local dev                                                      |
 | `AUTH_SECRET`                               | NextAuth/Auth.js session encryption                            | `openssl rand -base64 32`                                                                 |
 | `AUTH_URL`                                  | Base URL for auth callbacks                                    | `http://localhost:3000` locally                                                           |
+| `BETA_ALLOWLIST_ENFORCED`                   | Limit sign-in to the beta list (ADR 0019)                      | Leave unset (off locally, on in a deployment)                                             |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth                                                   | Google Cloud Console → Credentials (when you reach auth)                                  |
 | `RESEND_API_KEY`                            | Email sending through Resend                                   | Resend dashboard. Leave **blank** locally: emails then go to the local outbox instead     |
 | `EMAIL_FROM`                                | Sending address, e.g. `Brunchsters <invites@mail.example.com>` | Your verified Resend domain (see below). Unset = Resend's sandbox sender                  |
@@ -209,6 +210,15 @@ git commit -m "feat(...): ..."   # commit at each green milestone
 
 supabase stop             # when done for the day (frees Docker resources)
 ```
+
+### Adding a tester (the private-beta list, ADR 0019)
+
+```bash
+pnpm beta:allow friend@gmail.com            # dry run: names the database, changes nothing
+pnpm beta:allow friend@gmail.com --apply    # add; --remove takes one off; --list shows them
+```
+
+It uses `DATABASE_URL` from the shell, else `packages/database/.env` (local). For staging or production set `DATABASE_URL` in that one shell only; it then asks you to type the database's name back before changing anything. Locally the gate is off; set `BETA_ALLOWLIST_ENFORCED=true` in `.env.local` to try it.
 
 ### Clearing your test brunches
 

@@ -57,6 +57,8 @@ export type {
 } from './rateLimit/pruneRateLimitBuckets';
 export type { PlaceResult, PlaceDetails, PlaceProvider } from './places/PlaceProvider';
 export { signInWithProvider } from './auth/signInWithProvider';
+export { canSignIn } from './auth/canSignIn';
+export type { CanSignInError } from './auth/canSignIn';
 export {
   createBrunch,
   createBrunchRequestSchema,

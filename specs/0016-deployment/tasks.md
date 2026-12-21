@@ -60,18 +60,22 @@ The full, ordered, step-by-step version with links and what to record is `OWNER-
 
 ## M2 — The beta gate
 
-- [ ] Migration and seed for `BetaAccess`; generated and committed with the schema change
-- [ ] `canSignIn` in `packages/core` (pure branch plus the lookup); integration tests on real Postgres: enforced and listed, enforced and not listed, not enforced, mixed-case address, a removed address; the callback test with a fake
-- [ ] `BETA_ALLOWLIST_ENFORCED` in the boot check (unset means enforced in a deployment; `false` opens it; anything else refuses to start); `pages.error` to `/sign-in`; `signInCopy.ts` and the line on `/sign-in` (via `/ui-screen`: phone, voice, names)
-- [ ] `pnpm beta:allow` with `--remove`, `--list`, dry run by default, database named and confirmed (`--apply`)
-- [ ] Journeys G1, G2, G3; `api-authorization` and `session-integrity` re-run
-- [ ] **Prove the tests can fail:** make `canSignIn` always Ok when enforced (the integration test fails); drop the `pages.error` setting (G1 fails)
-- [ ] `docs/SETUP.md` "Adding a tester" and the ADR 0019 pointer in `docs/accessible-names.md` if any name changed
-- [ ] Commit: `feat: gate sign-in to an allowlist with an off switch (M2)`
+- [x] Migration and seed for `BetaAccess`; generated and committed with the schema change
+- [x] `canSignIn` in `packages/core` (pure branch plus the lookup); integration tests on real Postgres: enforced and listed, enforced and not listed, not enforced, mixed-case address, a removed address; the callback test with a fake
+- [x] `BETA_ALLOWLIST_ENFORCED` in the boot check (unset means enforced in a deployment; `false` opens it; anything else refuses to start); `pages.error` to `/sign-in`; `signInCopy.ts` and the line on `/sign-in` (via `/ui-screen`: phone, voice, names)
+- [x] `pnpm beta:allow` with `--remove`, `--list`, dry run by default, database named and confirmed (`--apply`)
+- [x] Journeys G1, G2, G3; `api-authorization` and `session-integrity` re-run
+- [x] **Prove the tests can fail:** make `canSignIn` always Ok when enforced (the integration test fails); drop the `pages.error` setting (G1 fails)
+- [x] `docs/SETUP.md` "Adding a tester" and the ADR 0019 pointer in `docs/accessible-names.md` if any name changed
+- [x] Commit: `feat: gate sign-in to an allowlist with an off switch (M2)`
 
 **Journeys that change:** `auth` and `front-door` (the sign-in page has a new line; names unchanged, grep first), new G1 to G3. **Deployable:** yes (locally and in CI the gate is off by default).
 
-**Testing notes:** _(fill on completion)_
+**Testing notes:**
+
+- **What and how:** `canSignIn` and the `beta:allow` script run as a person runs it (integration, real Postgres: listed, unlisted, not enforced, capitals, removed, dry run, bad input); the gate glue and the switch (unit); journeys G1 (starts at Auth.js's error address, so it proves `pages.error`), G2 (the e2e server now enforces the list) and G3 (the M1 health journey, plus the closed API); axe and layout on the refused page. Mutations that failed their tests: always allow, skip the verified check, another reader of the list, no `pages.error`, invites skipping unlisted addresses.
+- **Corrections to the task list:** no seed rows (the repository is public and the seed runs on deploy); an unverified Google address is refused, and an unreadable list shows a generic line (neither was listed). The design review skills were not available; the copy was checked against `docs/voice-and-copy.md` and the screenshots.
+- **Deferred:** a real Google sign-in through the gate (refused and allowed) is M3, where `MANUAL-TESTING.md` B covers it; an open session outlives a removal (spec, Open Question 1).
 
 ---
 

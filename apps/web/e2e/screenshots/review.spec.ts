@@ -30,6 +30,10 @@ test('signed-out pages', async ({ page, makeActor }, testInfo) => {
   await expect(page.getByRole('heading', { name: SIGN_IN_HEADING })).toBeVisible();
   await captureReviewShots(page, 'front-door/sign-in', testInfo);
 
+  await page.goto('/sign-in?error=AccessDenied');
+  await expect(page.getByRole('alert').filter({ hasText: "We're invite-only" })).toBeVisible();
+  await captureReviewShots(page, 'auth/sign-in-beta', testInfo);
+
   const host = await makeActor('host');
   const brunchId = await createBrunch({ host: host.user, title: 'Birthday Brunch' });
   await page.goto(await inviteNewcomer({ host, brunchId }));

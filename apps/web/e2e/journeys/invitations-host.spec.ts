@@ -172,3 +172,26 @@ test.describe('I6a — historic bug: the host invites themselves', () => {
     );
   });
 });
+
+// Spec 0016: the server in this suite enforces the beta list, and no address here is on it.
+test.describe('G2 — inviting someone who is not on the beta list', () => {
+  test('looks like any other invite to the host', async ({ makeActor }) => {
+    const host = await makeActor('host');
+    const listed = newEmail('listed');
+    const unlisted = newEmail('unlisted');
+    await getDb().betaAccess.create({ data: { email: listed } });
+    const brunchId = await createBrunch({ host: host.user });
+
+    await host.page.goto(`/brunch/${brunchId}`);
+    for (const email of [listed, unlisted]) {
+      await host.page.getByLabel('Invite more people').fill(email);
+      await host.page.getByRole('button', { name: 'Round up the crew' }).click();
+      await expect(inviteRow(host.page, email)).toContainText('pending');
+      await expect(host.page.getByLabel('Invite more people')).toHaveValue('');
+      await expect(host.page.getByRole('main').getByRole('alert')).toHaveCount(0);
+    }
+    const shape = async (email: Email): Promise<string> =>
+      (await inviteRow(host.page, email).innerText()).replace(email, '');
+    expect(await shape(unlisted)).toBe(await shape(listed));
+  });
+});

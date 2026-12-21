@@ -5,6 +5,10 @@ import { expect, type Page } from '@playwright/test';
 // headline (the prototype's), so a check for either also looks for something only that page has.
 
 export const LANDING_HEADING = 'Your friends are hungry. Probably.';
+// The sign-in page's two problem lines (`lib/signInCopy.ts`, spec 0016).
+export const SIGN_IN_INVITE_ONLY = /We're invite-only for now\./;
+export const SIGN_IN_FAILED = /That sign-in didn't go through\./;
+
 // Said to someone who arrives at sign-in with a page to go back to (`lib/signInCopy.ts`).
 export const SIGN_IN_WAY_BACK = "Sign in and we'll take you right back to where you were headed.";
 

@@ -32,8 +32,21 @@ export function isProductionDeployment(env: Environment): boolean {
   return env.VERCEL_ENV === 'production';
 }
 
+// Whether sign-in is limited to the beta list (spec 0016, ADR 0019). Unset means yes in a
+// deployment and no elsewhere; `false` opens a deployment. Anything else is refused rather than
+// guessed at: a typo must not open the door.
+export function isAllowlistEnforced(env: Environment): boolean {
+  const value = present(env.BETA_ALLOWLIST_ENFORCED);
+  if (value === undefined) return isProductionDeployment(env);
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  throw new Error('BETA_ALLOWLIST_ENFORCED must be true, false or unset.');
+}
+
 export function resolveServerConfig(env: Environment): ServerConfig {
   const strict = isProductionDeployment(env);
+  // Read at startup too, so a bad value stops the server and not the first sign-in.
+  isAllowlistEnforced(env);
   const missing: string[] = [];
 
   // Checked for presence only, in a deployment only; each is read where it is used. Without them

@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx src/seed.ts",
-    "clear-brunches": "tsx src/clearBrunches.ts"
+    "clear-brunches": "tsx src/clearBrunches.ts",
+    "beta-allow": "tsx src/betaAllow.ts"
   },
   "prisma": {
     "seed": "tsx src/seed.ts"
@@ -22,6 +23,7 @@
     "vitest": "^2.0.0"
   },
   "dependencies": {
+    "@brunchsters/shared": "workspace:*",
     "@prisma/client": "6.19.3"
   }
 }

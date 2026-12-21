@@ -99,6 +99,9 @@ export default defineConfig({
         INNGEST_SIGNING_KEY: '',
         INNGEST_DEV: E2E_INNGEST_URL,
         EMAIL_OUTBOX_DIR: E2E_OUTBOX_DIR,
+        // The beta gate on, as deployed (spec 0016). Minted cookies never pass through sign-in, so
+        // nothing else changes, and G2 can show an unlisted address is invited like any other.
+        BETA_ALLOWLIST_ENFORCED: 'true',
         // The server runs in UTC, as Vercel does, while the browser context below is America/Chicago:
         // anything the server renders in its own zone differs from what the browser renders, which
         // React reports as a hydration mismatch and answers by rebuilding the page, wiping what a

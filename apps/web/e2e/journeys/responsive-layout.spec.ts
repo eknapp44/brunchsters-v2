@@ -37,6 +37,8 @@ test.describe('D3 — every screen fits and shows its one action', () => {
     await page.goto('/sign-in');
     await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeInViewport();
     await expectNoSidewaysScroll(page, 'the sign-in page');
+    await page.goto('/sign-in?error=AccessDenied');
+    await expectNoSidewaysScroll(page, 'the sign-in page, refused');
 
     const host = await makeActor('host');
     const brunchId = await createBrunch({

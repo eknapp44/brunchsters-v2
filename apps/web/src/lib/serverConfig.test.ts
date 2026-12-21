@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isProductionDeployment, resolveServerConfig } from './serverConfig';
+import { isAllowlistEnforced, isProductionDeployment, resolveServerConfig } from './serverConfig';
 
 const FULL_PRODUCTION = {
   VERCEL_ENV: 'production',
@@ -131,5 +131,23 @@ describe('isProductionDeployment', () => {
     expect(isProductionDeployment({ VERCEL_ENV: 'production' })).toBe(true);
     expect(isProductionDeployment({ VERCEL_ENV: 'preview' })).toBe(false);
     expect(isProductionDeployment({ NODE_ENV: 'production' })).toBe(false);
+  });
+});
+
+describe('isAllowlistEnforced', () => {
+  it.each([
+    [{}, false],
+    [{ VERCEL_ENV: 'production' }, true],
+    [{ VERCEL_ENV: 'production', BETA_ALLOWLIST_ENFORCED: 'false' }, false],
+    [{ VERCEL_ENV: 'production', BETA_ALLOWLIST_ENFORCED: '  ' }, true],
+    [{ BETA_ALLOWLIST_ENFORCED: 'true' }, true],
+  ])('for %o answers %s', (env, expected) => {
+    expect(isAllowlistEnforced(env)).toBe(expected);
+  });
+
+  it('refuses to start on a value it cannot read', () => {
+    expect(() => resolveServerConfig({ BETA_ALLOWLIST_ENFORCED: 'no' })).toThrow(
+      'BETA_ALLOWLIST_ENFORCED',
+    );
   });
 });

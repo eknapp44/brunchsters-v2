@@ -838,3 +838,13 @@ model RateLimitBucket {
   @@id([key, windowStart])
   @@index([windowStart])
 }
+
+// Who may sign in while the beta is private (spec 0016, ADR 0019). Addresses, not users: a friend
+// is added before they ever sign in. Removing one is a hard delete, on purpose: the row is a
+// permission, not a record of anything that happened, and a soft-deleted one would have to be
+// excluded by hand on the one query that matters. The lowercase CHECK is in the migration.
+model BetaAccess {
+  id      String   @id @default(uuid()) @db.Uuid
+  email   String   @unique
+  addedAt DateTime @default(now())
+}

@@ -84,6 +84,12 @@ describe('email check constraints (integration — real Postgres)', () => {
     ).rejects.toThrow(/BrunchInviteSuggestion_suggestedEmail_normalized/);
   });
 
+  it('refuses a mixed-case address on the beta list', async () => {
+    await expect(
+      db.betaAccess.create({ data: { email: `Listed-${RUN_ID}@Example.com` } }),
+    ).rejects.toThrow(/BetaAccess_email_normalized/);
+  });
+
   it('still accepts a canonical address', async () => {
     const canonical = `integration-constraints-ok-${RUN_ID}@example.com`;
     const created = await db.user.create({ data: { name: 'Canonical', email: canonical } });

@@ -18,7 +18,7 @@ For your own sign-off, in your own time. The scripts and tests prove the code; t
 ## B. The gate and the friends (M2, M3)
 
 - [ ] **B1. In.** An address you added with `beta:allow` signs in with Google and reaches the dashboard.
-- [ ] **B2. Out.** An address not on the list is refused: it ends on `/sign-in` with the invite-only line, in the app's voice, nothing about a list or an owner; you can read it aloud without wincing.
+- [ ] **B2. Out.** (Afterwards, as `ops_ro`, no `User` row exists for the refused address.) An address not on the list is refused: it ends on `/sign-in` with the invite-only line, in the app's voice, nothing about a list or an owner; you can read it aloud without wincing.
 - [ ] **B3. The host cannot tell.** As the host, invite the refused address and a listed address. The two rows and the toasts look identical.
 - [ ] **B4. Add then invite.** Add a real friend, then invite them: the email arrives, the link lands them on sign-in, then on the invite. Reverse the order once with your second address and see the dead end the note warns about.
 - [ ] **B5. Remove.** `beta:allow <address> --remove --apply`: that address cannot sign in again (an open session still works: expected, see Open Question 1).

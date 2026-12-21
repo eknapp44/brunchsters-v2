@@ -2,6 +2,7 @@ import NextAuth from 'next-auth';
 import Google from 'next-auth/providers/google';
 import { signInWithProvider } from '@brunchsters/core';
 import { db } from '@/lib/db';
+import { decideSignIn } from '@/lib/signInGate';
 
 // Auth.js v5 auto-infers credentials from AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET.
 // We use GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET (see .env.example), so wire them
@@ -22,11 +23,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: 'jwt' },
   pages: {
     signIn: '/sign-in',
+    // Refusals and failures come back to the same page, which words them (spec 0016).
+    error: '/sign-in',
   },
   callbacks: {
     async signIn({ profile }) {
-      // Guard: Google must provide an email or we cannot create a User record.
-      return profile?.email != null;
+      return decideSignIn({
+        email: profile?.email,
+        emailVerified: profile?.['email_verified'],
+        env: process.env,
+        db,
+      });
     },
     async jwt({ token, account, profile }) {
       // account is only defined on the initial OAuth callback (first sign-in).

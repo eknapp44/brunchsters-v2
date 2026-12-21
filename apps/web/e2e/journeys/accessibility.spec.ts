@@ -32,6 +32,8 @@ for (const scheme of COLOR_SCHEMES) {
       await page.goto('/sign-in');
       await expect(page.getByRole('heading', { name: SIGN_IN_HEADING })).toBeVisible();
       await expectNoA11yViolations(page, `/sign-in (${scheme})`);
+      await page.goto('/sign-in?error=AccessDenied');
+      await expectNoA11yViolations(page, `/sign-in refused (${scheme})`);
     });
 
     test('an invite page, valid and invalid', async ({ page, makeActor }) => {

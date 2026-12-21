@@ -4,7 +4,8 @@ import { LogoMark } from '@/components/art/LogoMark';
 import { Button } from '@/components/ui/Button';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Hero } from '@/components/ui/Hero';
-import { SIGN_IN_WAY_BACK } from '@/lib/signInCopy';
+import { InlineAlert } from '@/components/ui/InlineAlert';
+import { SIGN_IN_WAY_BACK, signInProblem } from '@/lib/signInCopy';
 import styles from './signIn.module.css';
 
 async function googleSignIn(formData: FormData) {
@@ -16,9 +17,10 @@ async function googleSignIn(formData: FormData) {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ callbackUrl?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; error?: string }>;
 }) {
-  const { callbackUrl } = await searchParams;
+  const { callbackUrl, error } = await searchParams;
+  const problem = signInProblem(error);
 
   return (
     <Hero>
@@ -30,6 +32,7 @@ export default async function SignInPage({
         handle the rest.
       </p>
       {safeCallbackPath(callbackUrl) !== DEFAULT_CALLBACK_PATH && <p>{SIGN_IN_WAY_BACK}</p>}
+      {problem !== undefined && <InlineAlert role="alert">{problem}</InlineAlert>}
       <form action={googleSignIn}>
         <input type="hidden" name="callbackUrl" value={safeCallbackPath(callbackUrl)} />
         <Button type="submit" variant="primary" size="lg" block>

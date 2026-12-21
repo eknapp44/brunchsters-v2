@@ -7,6 +7,8 @@ import {
   GONE_COLD,
   GONE_COLD_HELP,
   NOT_FOUND,
+  SIGN_IN_INVITE_ONLY,
+  SIGN_IN_FAILED,
 } from '../support/pages';
 import { fixturePlaces } from '../support/places';
 import { inviteNewcomer } from '../support/showcase';
@@ -226,5 +228,29 @@ test.describe('P10 — the invite preview', () => {
     await expect(page.getByRole('heading', { level: 1, name: GONE_COLD })).toBeVisible();
     await expect(page.getByText(GONE_COLD_HELP)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in with Google' })).toHaveCount(0);
+  });
+});
+
+test.describe('G1 — the private beta’s refusal (spec 0016)', () => {
+  test('lands on sign-in in plain words, and other failures keep a generic line', async ({
+    page,
+  }) => {
+    const alert = (text: RegExp) => page.getByRole('alert').filter({ hasText: text });
+    const button = page.getByRole('button', { name: 'Sign in with Google' });
+
+    // Where Auth.js sends its errors; `pages.error` is what brings them to our page.
+    await page.goto('/api/auth/error?error=AccessDenied');
+    await expect(page).toHaveURL('/sign-in?error=AccessDenied');
+    await expect(alert(SIGN_IN_INVITE_ONLY)).toBeVisible();
+    await expect(button).toBeVisible();
+
+    await page.goto('/api/auth/error?error=Configuration');
+    await expect(alert(SIGN_IN_FAILED)).toBeVisible();
+    await expect(page.getByText('Configuration')).toHaveCount(0);
+    await expect(alert(SIGN_IN_INVITE_ONLY)).toHaveCount(0);
+
+    await page.goto('/sign-in');
+    await expect(button).toBeVisible();
+    await expect(alert(SIGN_IN_FAILED)).toHaveCount(0);
   });
 });
