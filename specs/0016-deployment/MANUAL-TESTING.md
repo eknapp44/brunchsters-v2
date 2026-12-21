@@ -7,10 +7,10 @@ For your own sign-off, in your own time. The scripts and tests prove the code; t
 ## A. Staging basics and alerts (M3)
 
 - [ ] **A1. It loads.** `staging.brunchsters.com` shows the sign-in page, padlock valid, no browser warning; the address stays on `staging.` after sign-in.
-- [ ] **A2. Smoke.** `node scripts/smoke.mjs https://staging.brunchsters.com` ends with every check passing, including HSTS and the spoofed-address check.
+- [ ] **A2. Smoke.** `node scripts/smoke.mjs https://staging.brunchsters.com --probe-limits` ends with every check passing, including HSTS and the spoofed-address check.
 - [ ] **A3. No console noise.** DevTools console open on the sign-in page, the dashboard, a brunch page and the manage page: no CSP violation and no red errors.
 - [ ] **A4. Crons.** Inngest (staging) lists `run-scheduler`, `prune-notifications` and `prune-rate-limits`; within 15 minutes `run-scheduler` shows a run. Note the executions used per day: **\_\_** (per account or per environment? **\_\_**).
-- [ ] **A5. Alerts arrive.** A deliberate Sentry error, a failing Inngest run and a stopped health check each send an email to `admin@` (and it reaches your inbox, not spam): Sentry ☐ Inngest ☐ uptime ☐.
+- [ ] **A5. Alerts arrive.** A deliberate Sentry error, a failing Inngest run and a stopped health check each send an email to `admin@` (and it reaches your inbox, not spam): Sentry ☐ Inngest ☐ uptime ☐. For the Sentry one: give staging a wrong `DATABASE_URL`, redeploy, open any `/invite/…` link, then put it back.
 - [ ] **A6. Sentry is clean.** The deliberate Sentry event shows no invite token, no query string and no email address.
 - [ ] **A7. Roles.** `scripts/roleCheck.mjs` reports the app role cannot create or drop, and `ops_ro` cannot write.
 - [ ] **A8. Time to first content.** On a real phone on mobile data, open the dashboard signed in, three times: **\_\_** s, **\_\_** s, **\_\_** s (a cold one first). Write what you felt: does anything need a loading state?

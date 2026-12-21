@@ -27,6 +27,7 @@ const STAGES = [
   // production build below replaces it.
   { name: 'e2e-dev', command: 'pnpm test:e2e --retries=0', slow: true },
   { name: 'build', command: 'pnpm build', env: { CI: 'true' } },
+  { name: 'smoke', command: 'pnpm smoke:local' },
   { name: 'e2e-ci', command: 'pnpm test:e2e --retries=0', env: { CI: 'true' } },
   {
     name: 'stress',

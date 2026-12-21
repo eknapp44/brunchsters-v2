@@ -62,6 +62,8 @@ export default auth((req) => {
   return withPolicy(NextResponse.next({ request: { headers: requestHeaders } }), policy);
 });
 
+// /api/health (the uptime monitor) is left out of the middleware altogether: Auth.js would hand
+// every call a pair of cookies, and the answer is JSON that needs neither a session nor a policy.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon\\.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon\\.ico|api/health$).*)'],
 };

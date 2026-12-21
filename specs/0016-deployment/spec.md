@@ -64,7 +64,7 @@ Put the app on the internet for a handful of named friends, safely, cheaply, and
 ### Foundations (M1)
 
 - [ ] The boot check also requires `AUTH_SECRET`, `DATABASE_URL`, `GOOGLE_PLACES_API_KEY` and `SENTRY_DSN` in a deployment, and validates `BETA_ALLOWLIST_ENFORCED` (M2); a unit test per variable
-- [ ] `GET /api/health` (public): `SELECT 1`, 200 `{ "ok": true }`, coded 503 `unavailable` on failure; reveals nothing; added to the middleware's public routes; limit decision recorded (see plan)
+- [ ] `GET /api/health` (public): `SELECT 1`, 200 `{ "ok": true }`, coded 503 `unavailable` on failure; reveals nothing; left out of the middleware altogether (so it sets no cookie); limit decision recorded (see plan)
 - [ ] Sentry (server side only) with scrubbing; a test proves an invite token, a query string and a request body never reach the payload
 - [ ] `envManifest.test.ts` (code ↔ `.env.example` ↔ `docs/SETUP.md` table) and `migrationSafety.test.ts` (grandfathered by name before 2026-10-27); unused variables removed from `.env.example`
 - [ ] The build works on Vercel's settings: Corepack, Node 22, `pnpm db:generate` first, root directory; `apps/web/vercel.json` holds what can live in the repo

@@ -486,28 +486,31 @@ export const runSchedulerFunction = inngest.createFunction(
     const { brunchId } = readTickScope(event.data);
     const scoped = brunchId === undefined ? {} : { brunchId: brunchId as BrunchId };
 
-    // One moment for the whole run, kept across retries (step output is memoized).
-    const nowIso = await step.run('now', () => new Date().toISOString());
-    const now = new Date(nowIso);
-
-    const completed = await step.run('complete-past-brunches', async () =>
-      unwrapForQueue({
-        result: await completePastBrunches({ now, ...scoped }, { db }),
+    // The clock's work is one step: every run costs executions on the queue's free allowance
+    // whether or not anything is due, so an idle run is one run and one step (spec 0016). Both
+    // jobs are conditional updates, so a retry that runs the step again changes nothing twice.
+    // The moment is step output, so the reminders below use the same one across retries.
+    const { nowIso, completed, due } = await step.run('run-clock-jobs', async () => {
+      const at = new Date();
+      const finished = unwrapForQueue({
+        result: await completePastBrunches({ now: at, ...scoped }, { db }),
         step: 'complete-past-brunches',
-      }),
-    );
-
-    const due = await step.run('claim-deadline-reminders', async () => {
+      });
       const claimed = unwrapForQueue({
-        result: await claimDeadlineReminders({ now, ...scoped }, { db }),
+        result: await claimDeadlineReminders({ now: at, ...scoped }, { db }),
         step: 'claim-deadline-reminders',
       });
-      // Step output is JSON: the deadline travels as an ISO string.
-      return claimed.map((reminder) => ({
-        brunchId: reminder.brunchId,
-        deadline: reminder.deadline.toISOString(),
-      }));
+      return {
+        nowIso: at.toISOString(),
+        completed: finished.completed,
+        // Step output is JSON: the deadline travels as an ISO string.
+        due: claimed.map((reminder) => ({
+          brunchId: reminder.brunchId,
+          deadline: reminder.deadline.toISOString(),
+        })),
+      };
     });
+    const now = new Date(nowIso);
 
     for (const reminder of due) {
       await step.run(`remind-${reminder.brunchId}-${reminder.deadline}`, async () =>
@@ -526,11 +529,11 @@ export const runSchedulerFunction = inngest.createFunction(
         job: 'run-scheduler',
         now: nowIso,
         brunchId: brunchId ?? 'all',
-        completed: completed.completed,
+        completed,
         reminded: due.length,
       }),
     );
-    return { completed: completed.completed, reminded: due.length };
+    return { completed, reminded: due.length };
   },
 );
 

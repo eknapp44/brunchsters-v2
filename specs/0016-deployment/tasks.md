@@ -35,21 +35,26 @@ The full, ordered, step-by-step version with links and what to record is `OWNER-
 
 ## M1 — Foundations: boot check, health route, Sentry, smoke script, guards
 
-- [ ] Boot check adds `AUTH_SECRET`, `DATABASE_URL`, `GOOGLE_PLACES_API_KEY`, `SENTRY_DSN` (unit test per variable); `.env.example` and the SETUP variable table lose the unused variables and gain the new ones
-- [ ] `GET /api/health` (+ route test, middleware public route, limit decision recorded via `/limited-surface`)
-- [ ] Sentry server side with scrubbing; the scrubbing test fails when a token rule is removed
-- [ ] `envManifest.test.ts`, `migrationSafety.test.ts` (grandfather list by migration name), and the test that nothing writes `User.role`
-- [ ] `scripts/smoke.mjs` (`--probe-limits` adds the spoofed-address check; staging only) with a test that runs it against a local production server and passes; deliberately break one header and see it fail
-- [ ] `envManifest` keeps a short commented allowance list for names only a library reads (plan, "Variables only libraries read")
-- [ ] `scripts/envCheck.mjs`: given the names `vercel env ls` prints (a pasted list or stdin), reports missing and extra names against the manifest; a unit test with a fixture
-- [ ] Idle `run-scheduler` run reduced toward two steps; the scheduler journey and the integration tests still pass; executions per idle run counted before and after
-- [ ] `apps/web/vercel.json` and a written build recipe (Corepack, Node 22, `db:generate`, root directory) tried with `vercel build` locally if the CLI is installed, else left to M3
-- [ ] **Prove the tests can fail:** remove a scrubber rule (token leaks, test fails); add `DROP COLUMN` in a scratch migration (`migrationSafety` fails); add a `process.env.NEW_VAR` read (`envManifest` fails); delete the health route's 503 branch (route test fails)
-- [ ] Commit: `feat: add the deployment foundations (M1)`
+- [x] Boot check adds `AUTH_SECRET`, `DATABASE_URL`, `GOOGLE_PLACES_API_KEY`, `SENTRY_DSN` (unit test per variable); `.env.example` and the SETUP variable table lose the unused variables and gain the new ones
+- [x] `GET /api/health` (+ route test, out of the middleware matcher, limit decision recorded via `/limited-surface`)
+- [x] Sentry server side with scrubbing; the scrubbing test fails when a token rule is removed
+- [x] `envManifest.test.ts`, `migrationSafety.test.ts` (grandfather list by migration name), and the test that nothing writes `User.role`
+- [x] `scripts/smoke.mjs` (`--probe-limits` adds the spoofed-address check; staging only) with a test that runs it against a local production server and passes; deliberately break one header and see it fail
+- [x] `envManifest` keeps a short commented allowance list for names only a library reads (plan, "Variables only libraries read")
+- [x] `scripts/envCheck.mjs`: given the names `vercel env ls` prints (a pasted list or stdin), reports missing and extra names against the manifest; a unit test with a fixture
+- [x] Idle `run-scheduler` run reduced toward two steps; the scheduler journey and the integration tests still pass; executions per idle run counted before and after
+- [x] `apps/web/vercel.json` and a written build recipe (Corepack, Node 22, `db:generate`, root directory) tried with `vercel build` locally if the CLI is installed, else left to M3
+- [x] **Prove the tests can fail:** remove a scrubber rule (token leaks, test fails); add `DROP COLUMN` in a scratch migration (`migrationSafety` fails); add a `process.env.NEW_VAR` read (`envManifest` fails); delete the health route's 503 branch (route test fails)
+- [x] Commit: `feat: add the deployment foundations (M1)`
 
 **Journeys that change:** `smoke` (the health route answers signed out, journey G3 lands in M2 with the gate). **Deployable:** yes (changes nothing a person sees).
 
-**Testing notes:** _(fill on completion)_
+**Testing notes:**
+
+- **What and how:** unit tests for the boot check (one per variable), health route (200, coded 503, hang), scrubber, scheduler step count, and the guards (`envManifest`, `migrationSafety`, no writer of `User.role`, `smoke` and `envCheck` run as scripts against stand-ins); `smoke` journey extended with the health route; `pnpm gate` gained a `smoke` stage against the real production build. By hand: a real database failure reached a stand-in Sentry with no token, query value or cookie; the health route answered 503 with the database stopped; a deployment with a bad variable served nothing; the `vercel.json` build ran from a clean copy without `DIRECT_URL`. Mutations that failed their tests: token path rule, token collector, a new `process.env` read, the 503 branch, a missing boot variable, a scratch `DROP COLUMN`.
+- **Corrections to the task list:** `@sentry/node`, not `@sentry/nextjs`; the idle scheduler run is one step (before: 3 steps, 4 executions; after: 1 step, 2); no `vercel build` (it links a project and pulls values); a misconfigured server does not exit, it answers 500 to everything with the reason logged.
+- **Fixed on the way:** the smoke script found Auth.js setting cookies on the health route; a mutation found the scrubber could erase ordinary text given a junk invite path; the audit gate was already failing on two older advisories (own `fix(deps):` commit).
+- **Deferred:** Sentry delivery, the real Vercel build, HSTS and the deployed smoke run are M3.
 
 ---
 

@@ -137,24 +137,22 @@ Maintain a committed `.env.example` at the repo root (no secrets) as the canonic
 
 Update `.env.example` whenever a new var is introduced.
 
-| Variable                                    | Purpose                                                        | Where to get it (local)                                                                        |
-| ------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                              | Pooled Postgres connection (app runtime)                       | `DB_URL` from `supabase start` output                                                          |
-| `DIRECT_URL`                                | Direct Postgres connection (Prisma migrations)                 | same as `DATABASE_URL` for local dev                                                           |
-| `NEXT_PUBLIC_SUPABASE_URL`                  | Supabase URL for the Realtime client                           | `API_URL` from `supabase start` output                                                         |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`             | Public anon key for client-side Realtime                       | `ANON_KEY` from `supabase start` output                                                        |
-| `SUPABASE_SERVICE_ROLE_KEY`                 | Server-side privileged key                                     | `SERVICE_ROLE_KEY` from `supabase start` output                                                |
-| `AUTH_SECRET`                               | NextAuth/Auth.js session encryption                            | `openssl rand -base64 32`                                                                      |
-| `AUTH_URL`                                  | Base URL for auth callbacks                                    | `http://localhost:3000` locally                                                                |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth                                                   | Google Cloud Console → Credentials (when you reach auth)                                       |
-| `APPLE_CLIENT_ID` / `APPLE_CLIENT_SECRET`   | Apple Sign-In                                                  | Deferred — leave unset until Apple work begins                                                 |
-| `RESEND_API_KEY`                            | Email sending through Resend                                   | Resend dashboard. Leave **blank** locally: emails then go to the local outbox instead          |
-| `EMAIL_FROM`                                | Sending address, e.g. `Brunchsters <invites@mail.example.com>` | Your verified Resend domain (see below). Unset = Resend's sandbox sender                       |
-| `EMAIL_OUTBOX_DIR`                          | Where the local outbox writes emails                           | Optional; defaults to `.mail-outbox/` (git-ignored)                                            |
-| `GOOGLE_PLACES_API_KEY`                     | Location search + timezone lookup                              | Google Cloud Console (mock locally until then) — server-only, never exposed to the client      |
-| `INNGEST_DEV`                               | Use the local Inngest dev server                               | `1` locally. **Must be unset in production**: the server refuses to start with it set          |
-| `INNGEST_EVENT_KEY` / `INNGEST_SIGNING_KEY` | Inngest Cloud auth (production)                                | Inngest dashboard. **Leave blank locally**; a set event key sends events to Inngest Cloud      |
-| `TOKEN_ENCRYPTION_KEY`                      | AES-256-GCM key for OAuth token encryption                     | `openssl rand -base64 32` — 32 bytes. **Never commit. Rotating it invalidates stored tokens.** |
+| Variable                                    | Purpose                                                        | Where to get it (local)                                                                   |
+| ------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                              | Pooled Postgres connection (app runtime)                       | `DB_URL` from `supabase start` output                                                     |
+| `DIRECT_URL`                                | Direct Postgres connection (Prisma migrations)                 | same as `DATABASE_URL` for local dev                                                      |
+| `AUTH_SECRET`                               | NextAuth/Auth.js session encryption                            | `openssl rand -base64 32`                                                                 |
+| `AUTH_URL`                                  | Base URL for auth callbacks                                    | `http://localhost:3000` locally                                                           |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth                                                   | Google Cloud Console → Credentials (when you reach auth)                                  |
+| `RESEND_API_KEY`                            | Email sending through Resend                                   | Resend dashboard. Leave **blank** locally: emails then go to the local outbox instead     |
+| `EMAIL_FROM`                                | Sending address, e.g. `Brunchsters <invites@mail.example.com>` | Your verified Resend domain (see below). Unset = Resend's sandbox sender                  |
+| `EMAIL_OUTBOX_DIR`                          | Where the local outbox writes emails                           | Optional; defaults to `.mail-outbox/` (git-ignored)                                       |
+| `GOOGLE_PLACES_API_KEY`                     | Location search + timezone lookup                              | Google Cloud Console (mock locally until then) — server-only, never exposed to the client |
+| `INNGEST_DEV`                               | Use the local Inngest dev server                               | `1` locally. **Must be unset in production**: the server refuses to start with it set     |
+| `INNGEST_EVENT_KEY` / `INNGEST_SIGNING_KEY` | Inngest Cloud auth (production)                                | Inngest dashboard. **Leave blank locally**; a set event key sends events to Inngest Cloud |
+| `INNGEST_SERVE_ORIGIN`                      | The domain Inngest calls back (deployed only)                  | Leave blank locally                                                                       |
+| `SENTRY_DSN`                                | Server error tracking (required in a deployment)               | Leave blank locally: nothing is sent                                                      |
+| `ENABLE_EXPERIMENTAL_COREPACK`              | Vercel build setting: use the pinned pnpm                      | Not used locally; `1` in Vercel                                                           |
 
 **Rule:** every var above must exist in `.env.example` with a placeholder/empty value and a one-line comment. The app should fail fast on startup with a clear message if a required var is missing (the production check is in `apps/web/src/lib/serverConfig.ts`).
 
@@ -247,6 +245,14 @@ pnpm dev                  # visit http://localhost:3000 — should show the land
 ```
 
 If all five pass, the stack is healthy.
+
+### Checking a deployment, or the production build (spec 0016)
+
+```bash
+CI=true pnpm build && pnpm smoke:local                  # the production build on this machine
+node scripts/smoke.mjs https://staging.brunchsters.com  # a deployment; add --probe-limits on staging only
+vercel env ls production | node scripts/envCheck.mjs    # variable names only, never values
+```
 
 ---
 

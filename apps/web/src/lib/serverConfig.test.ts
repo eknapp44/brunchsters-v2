@@ -8,6 +8,10 @@ const FULL_PRODUCTION = {
   EMAIL_FROM: 'Brunchsters <invites@mail.example.com>',
   INNGEST_EVENT_KEY: 'event-key',
   INNGEST_SIGNING_KEY: 'signing-key',
+  DATABASE_URL: 'postgresql://user:password@db.example.com:6543/postgres',
+  AUTH_SECRET: 'auth-secret',
+  GOOGLE_PLACES_API_KEY: 'places-key',
+  SENTRY_DSN: 'https://key@o0.ingest.sentry.io/1',
 };
 
 describe('resolveServerConfig — local development', () => {
@@ -83,18 +87,25 @@ describe('resolveServerConfig — production deployment', () => {
     });
   });
 
-  it.each(['AUTH_URL', 'RESEND_API_KEY', 'EMAIL_FROM', 'INNGEST_EVENT_KEY', 'INNGEST_SIGNING_KEY'])(
-    'refuses to start without %s and names it',
-    (name) => {
-      const env: Record<string, string | undefined> = { ...FULL_PRODUCTION, [name]: undefined };
+  it.each([
+    'DATABASE_URL',
+    'AUTH_SECRET',
+    'AUTH_URL',
+    'RESEND_API_KEY',
+    'EMAIL_FROM',
+    'INNGEST_EVENT_KEY',
+    'INNGEST_SIGNING_KEY',
+    'GOOGLE_PLACES_API_KEY',
+    'SENTRY_DSN',
+  ])('refuses to start without %s and names it', (name) => {
+    const env: Record<string, string | undefined> = { ...FULL_PRODUCTION, [name]: undefined };
 
-      expect(() => resolveServerConfig(env)).toThrow(name);
-    },
-  );
+    expect(() => resolveServerConfig(env)).toThrow(name);
+  });
 
   it('names every missing variable at once', () => {
     expect(() => resolveServerConfig({ VERCEL_ENV: 'production' })).toThrow(
-      /AUTH_URL, RESEND_API_KEY, EMAIL_FROM, INNGEST_EVENT_KEY, INNGEST_SIGNING_KEY/,
+      /DATABASE_URL, AUTH_SECRET, AUTH_URL, RESEND_API_KEY, EMAIL_FROM, INNGEST_EVENT_KEY, INNGEST_SIGNING_KEY, GOOGLE_PLACES_API_KEY, SENTRY_DSN/,
     );
   });
 

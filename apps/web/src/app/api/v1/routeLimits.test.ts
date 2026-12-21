@@ -133,6 +133,8 @@ describe('nothing else reaches the paid Places API', () => {
     'app/api/v1/places/[placeId]/route.ts',
     'app/api/v1/places/search/route.ts',
     'lib/googlePlacesApiKey.ts',
+    // The boot check only asks whether the key is set (spec 0016); it never calls Google.
+    'lib/serverConfig.ts',
   ];
 
   function sources(dir: string): string[] {

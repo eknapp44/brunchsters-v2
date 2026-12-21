@@ -2,6 +2,9 @@
   "name": "@brunchsters/web",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:queue": "npx --yes inngest-cli@1.46.0 dev --no-discovery -u http://localhost:3000/api/inngest",
@@ -22,6 +25,7 @@
     "@brunchsters/shared": "workspace:*",
     "@prisma/client": "6.19.3",
     "@reduxjs/toolkit": "^2.13.0",
+    "@sentry/node": "^11.28.0",
     "inngest": "4.23.0",
     "next": "^15.5.28",
     "next-auth": "5.0.0-beta.32",

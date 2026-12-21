@@ -36,6 +36,12 @@ export function resolveServerConfig(env: Environment): ServerConfig {
   const strict = isProductionDeployment(env);
   const missing: string[] = [];
 
+  // Checked for presence only, in a deployment only; each is read where it is used. Without them
+  // the first sign-in, query or place search fails instead of the start, and an unset SENTRY_DSN
+  // means nobody hears about any of it.
+  if (strict && present(env.DATABASE_URL) === undefined) missing.push('DATABASE_URL');
+  if (strict && present(env.AUTH_SECRET) === undefined) missing.push('AUTH_SECRET');
+
   const authUrl = present(env.AUTH_URL);
   if (strict && authUrl === undefined) missing.push('AUTH_URL');
 
@@ -48,6 +54,11 @@ export function resolveServerConfig(env: Environment): ServerConfig {
   const hasInngestEventKey = present(env.INNGEST_EVENT_KEY) !== undefined;
   if (strict && !hasInngestEventKey) missing.push('INNGEST_EVENT_KEY');
   if (strict && present(env.INNGEST_SIGNING_KEY) === undefined) missing.push('INNGEST_SIGNING_KEY');
+
+  if (strict && present(env.GOOGLE_PLACES_API_KEY) === undefined) {
+    missing.push('GOOGLE_PLACES_API_KEY');
+  }
+  if (strict && present(env.SENTRY_DSN) === undefined) missing.push('SENTRY_DSN');
 
   // INNGEST_DEV puts the Inngest SDK in dev mode, which does not verify request signatures.
   // On a deployed production site that would leave the public /api/inngest route open to anyone
@@ -62,7 +73,7 @@ export function resolveServerConfig(env: Environment): ServerConfig {
   if (missing.length > 0) {
     throw new Error(
       `Missing required environment variable${missing.length === 1 ? '' : 's'} for a production deployment: ${missing.join(', ')}. ` +
-        'A deployment without them would silently send no email, so the server refuses to start.',
+        'A deployment without them would fail or go unnoticed later, so the server refuses to start.',
     );
   }
 
