@@ -70,7 +70,7 @@ Server side only, with `@sentry/node` started from `instrumentation.ts` and fed 
 
 ### Vercel build (M1, proved at M3)
 
-Root directory `apps/web` with "include source files outside the root directory" on; install `pnpm install` from the repository root; build command runs `pnpm db:generate` then the app build (written so it works from `apps/web`); Corepack on; Node 22. The first real build settles the exact command, and `vercel.json` plus the OWNER-STEPS record what ended up in the dashboard. `next build` imports `auth.ts`, so the Google variables must exist at build time in both projects.
+Root directory `apps/web` with "include source files outside the root directory" on; install `pnpm install` from the repository root; build command runs `pnpm db:generate` then the app build (written so it works from `apps/web`); Corepack on; Node 22. Watch at M3: only the root `package.json` declares `packageManager`, so if Vercel picks another pnpm with the Root Directory at `apps/web`, add the field there too. The first real build settles the exact command, and `vercel.json` plus the OWNER-STEPS record what ended up in the dashboard. `next build` imports `auth.ts`, so the Google variables must exist at build time in both projects.
 
 ### Beta gate (M2)
 
@@ -90,7 +90,7 @@ Production project: Production branch `main`, "Auto-assign Custom Production Dom
 
 ### Account deletion needs its own ADR (M4)
 
-Anonymize in place, hard deletes of personal rows (a deviation from the soft-delete default, justified the way ADR 0017 justified pruning notifications) and a change to how a session is trusted are a new pattern. **ADR 0020 is written after the foreign-key spike and before any M4 code.** The spike also answers a runtime question: `middleware.ts` calls `auth()` and sets no `runtime`, so Next runs it on the Edge by default, where a Prisma read may not work and a database hit on every request would be expensive. It finds out which runtime the middleware really uses before choosing whether the deleted-user check lives in the session callback, in a Node-side helper every server read goes through, or in both.
+Anonymize in place, hard deletes of personal rows (a deviation from the soft-delete default, justified the way ADR 0017 justified pruning notifications) and a change to how a session is trusted are a new pattern. **ADR 0020 is written after the foreign-key spike and before any M4 code.** The spike also answers a runtime question (evidence from M1: the production build warns that `@prisma/client` is traced into an Edge bundle through `auth.ts`): `middleware.ts` calls `auth()` and sets no `runtime`, so Next runs it on the Edge by default, where a Prisma read may not work and a database hit on every request would be expensive. It finds out which runtime the middleware really uses before choosing whether the deleted-user check lives in the session callback, in a Node-side helper every server read goes through, or in both.
 
 ### Terms and privacy pages (M5)
 
