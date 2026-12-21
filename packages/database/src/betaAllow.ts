@@ -39,7 +39,14 @@ function describeDatabase(url: URL): string {
 async function confirmed(name: string): Promise<boolean> {
   const input = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    const typed = await input.question(`Type the database name to go ahead (${name}): `);
+    // If input ends without an answer the question never settles, and the process would exit
+    // successfully having done nothing: treat a closed input as "no".
+    const typed = await new Promise<string>((resolve) => {
+      input.once('close', () => resolve(''));
+      input
+        .question(`Type the database name to go ahead (${name}): `)
+        .then(resolve, () => resolve(''));
+    });
     return typed.trim() === name;
   } finally {
     input.close();

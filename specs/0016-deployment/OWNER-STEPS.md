@@ -80,7 +80,7 @@ Claude has written M1 (checks, health route) and M2 (the gate) by now. You and C
 ### 2.3 Adding a tester (the routine you will repeat)
 
 1. Ask for the person's **Google address** (the account they will sign in with).
-2. In PowerShell, point this one window at staging: `$env:DATABASE_URL = "<the staging app connection string from 1Password>"`. Then `pnpm beta:allow <address>` (a dry run), and check the database it names is the **staging** project; then `pnpm beta:allow <address> --apply`, typing the name back when asked. Close the window when done. **The first address you add is your own**, or the gate locks you out of your own site.
+2. In PowerShell, point this one window at staging: `$env:DATABASE_URL = "<the staging app connection string from 1Password>"`. Then `pnpm beta:allow <address>` (a dry run), and check the database it names is the **staging** project; then `pnpm beta:allow <address> --apply`, typing the name back when asked. Close the window when done. The name looks like `role.projectref@pooler-host`, and only the project ref tells staging from production, so save each project's ref beside its connection string in 1Password (not in the repository). **The first address you add is your own**, or the gate locks you out of your own site.
 3. Invite them to a brunch from the app, or just send the link to `https://staging.brunchsters.com`.
 4. Send the friends' note (below) the first time.
 

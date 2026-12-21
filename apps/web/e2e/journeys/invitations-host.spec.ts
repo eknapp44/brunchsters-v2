@@ -2,6 +2,7 @@ import { GONE_COLD, GONE_COLD_HELP } from '../support/pages';
 import type { Email } from '@brunchsters/shared';
 import { getDb } from '../support/db';
 import {
+  addToBetaList,
   createBrunch,
   getInviteToken,
   inviteToBrunch,
@@ -179,7 +180,7 @@ test.describe('G2 — inviting someone who is not on the beta list', () => {
     const host = await makeActor('host');
     const listed = newEmail('listed');
     const unlisted = newEmail('unlisted');
-    await getDb().betaAccess.create({ data: { email: listed } });
+    await addToBetaList(listed);
     const brunchId = await createBrunch({ host: host.user });
 
     await host.page.goto(`/brunch/${brunchId}`);

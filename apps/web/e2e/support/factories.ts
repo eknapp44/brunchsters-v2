@@ -176,3 +176,8 @@ export async function respondToInvite(params: {
   );
   unwrap(result, 'respondToInvite');
 }
+
+// The beta list has no service that adds to it: the owner's script writes this same row.
+export async function addToBetaList(email: Email): Promise<void> {
+  await getDb().betaAccess.create({ data: { email } });
+}
